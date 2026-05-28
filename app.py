@@ -1756,27 +1756,42 @@ def render_settings():
             status_moc = "✅ Cargado" if moc_ok else "❌ Pendiente"
             st.markdown(f"**Template MoC**\n{status_moc}")
             moc_file = st.file_uploader("Subir MoC (.pptx)", type=["pptx"], key="upload_moc")
-            if moc_file:
-                st.session_state.template_moc_bytes = moc_file.getvalue()
-                st.success("✅ Template MoC cargado")
-                st.rerun()
 
         with col2:
             status_a3 = "✅ Cargado" if a3_ok else "❌ Pendiente"
             st.markdown(f"**Template A3**\n{status_a3}")
             a3_file = st.file_uploader("Subir A3 (.docx)", type=["docx"], key="upload_a3")
-            if a3_file:
-                st.session_state.template_a3_bytes = a3_file.getvalue()
-                st.success("✅ Template A3 cargado")
-                st.rerun()
 
         with col3:
             status_kzn = "✅ Cargado" if kzn_ok else "❌ Pendiente"
             st.markdown(f"**Template Kaizen**\n{status_kzn}")
             kzn_file = st.file_uploader("Subir Kaizen (.pptx)", type=["pptx"], key="upload_kzn")
-            if kzn_file:
+
+        st.markdown("<br>", unsafe_allow_html=True)
+
+        # Botón único para guardar todos los templates seleccionados
+        if st.button("💾 Guardar Templates", type="primary", use_container_width=True):
+            saved_any = False
+
+            if moc_file is not None:
+                st.session_state.template_moc_bytes = moc_file.getvalue()
+                st.success("✅ Template MoC guardado")
+                saved_any = True
+
+            if a3_file is not None:
+                st.session_state.template_a3_bytes = a3_file.getvalue()
+                st.success("✅ Template A3 guardado")
+                saved_any = True
+
+            if kzn_file is not None:
                 st.session_state.template_kaizen_bytes = kzn_file.getvalue()
-                st.success("✅ Template Kaizen cargado")
+                st.success("✅ Template Kaizen guardado")
+                saved_any = True
+
+            if not saved_any:
+                st.warning("⚠️ No se seleccionó ningún archivo nuevo.")
+            else:
+                # Solo hacer rerun una vez al final, después de guardar todo
                 st.rerun()
 
         if moc_ok and a3_ok and kzn_ok:
@@ -1817,10 +1832,6 @@ def render_settings():
             except Exception as e:
                 st.error(f"❌ Error: {e}")
 
-
-# =============================================================================
-# FUNCION PRINCIPAL
-# =============================================================================
 
 def main():
     """Punto de entrada principal"""
